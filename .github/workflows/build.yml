@@ -1,9 +1,13 @@
-# Baut FlottPC-Setup.exe in der Cloud (GitHub Actions, Windows) – ganz ohne lokale Werkzeuge.
+# Baut FlottPC-Setup.exe in der Cloud (GitHub Actions, Windows) und stellt es unter „Releases“ bereit.
 name: Build
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -28,3 +32,14 @@ jobs:
           path: |
             dist/*.exe
             publish/FlottPC.exe
+
+      - name: Als Release veröffentlichen
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "build-${{ github.run_number }}"
+          gh release create $tag (Get-ChildItem dist\*.exe).FullName publish\FlottPC.exe `
+            --title "FlottPC Build ${{ github.run_number }}" `
+            --notes "Automatisch gebaut aus $env:GITHUB_SHA. Zum Installieren FlottPC-Setup-*.exe herunterladen und starten." `
+            --latest
