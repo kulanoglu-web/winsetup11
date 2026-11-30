@@ -2,7 +2,7 @@
 ; Vorher: build.ps1 ausführen (legt die Dateien in ..\publish ab)
 
 #define AppName "FlottPC"
-#define AppVersion "0.1.0"
+#define AppVersion "0.2.0"
 #define AppPublisher "FlottPC"
 #define AppExe "FlottPC.exe"
 

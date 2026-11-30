@@ -6,7 +6,7 @@
     <LangVersion>latest</LangVersion>
     <!-- erlaubt das Bauen auch auf Linux/macOS (CI) -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Company>FlottPC</Company>
     <Product>FlottPC</Product>
     <Platforms>x64</Platforms>

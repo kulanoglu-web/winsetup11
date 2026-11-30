@@ -17,8 +17,10 @@ public sealed class MainViewModel : ObservableObject
         [
             overview,
             cleanup,
+            new RegistryViewModel(),
             startup,
             new ProgramsViewModel(),
+            new NetworkViewModel(),
             new DrivesViewModel(),
             repair,
             new DriversViewModel(),

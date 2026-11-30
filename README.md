@@ -9,8 +9,10 @@ Gebaut mit C# / .NET 8 / WPF, für Windows 10 (1809+) und Windows 11, x64.
 |---|---|---|
 | **Übersicht** | Ein-Klick-Analyse ohne Änderungen | ruft Bereinigung-Scan, Autostart und Diagnose auf |
 | **Bereinigung** | Temp-Dateien, Papierkorb, Windows-Update-Downloads, Übermittlungsoptimierung, Fehlerberichte, Speicherabbilder, Miniaturansichten, alte Logs, Browser-Caches (Chrome, Edge, Brave, Opera, Firefox) | eigene Dateilogik; Junctions werden nie verfolgt; Temp nur > 24 h; Browser nur wenn geschlossen |
+| **Registry** | Verwaiste Einträge: Reste deinstallierter Programme, Programmpfade, Autostarts ins Leere, SharedDLLs, Installer-Ordner, MuiCache | nur Verweise auf fehlende Dateien auf festen Laufwerken; vor dem Löschen `reg export`-Sicherung, Wiederherstellen mit einem Klick |
 | **Autostart** | Registry-Run (HKCU/HKLM/32-Bit), Autostart-Ordner, geplante Aufgaben bei Anmeldung/Start, Drittanbieter-Dienste | Schalten wie im Task-Manager über `StartupApproved`, Aufgaben über die Task-Scheduler-API, Dienste „Automatisch“ ↔ „Manuell“. **Nichts wird gelöscht.** |
 | **Programme** | Desktop-Programme + Store-Apps auflisten, suchen, deinstallieren | Uninstall-Registry, MSI über `msiexec /x`, Store-Apps über `Remove-AppxPackage` |
+| **Internet** | Geschwindigkeitstest, DNS-Test (aktuell, Cloudflare, Google, Quad9, DNS4EU) und Umstellen per Klick, TCP-Autotuning prüfen, Update-Uploads ins Internet abschalten, Netzwerk zurücksetzen | eigene DNS-Messung per UDP, `netsh`, Richtlinie `DODownloadMode=1` |
 | **Laufwerke** | Belegung, HDD/SSD-Erkennung, Gesundheit, Fragmentierung, Optimieren | WMI (`MSFT_PhysicalDisk`, `Win32_Volume.DefragAnalysis`), `defrag /O` (HDD: defragmentieren, SSD: TRIM) |
 | **Reparatur** | Probleme finden: Speicherplatz, ausstehender Neustart, Laufzeit, Laufwerksgesundheit, Gerätefehler, Abstürze (30 Tage), Windows Update aus, Virenschutz, Firewall | Werkzeuge: DISM + SFC, SFC allein, chkdsk /scan, Komponentenspeicher aufräumen, Netzwerk zurücksetzen, Windows Update reparieren |
 | **Treiber** | Geräte mit Fehlern anzeigen, Treiber-Updates suchen und installieren | ausschließlich über die Windows-Update-API (signierte Treiber) |
@@ -20,7 +22,8 @@ Protokolle: `%LocalAppData%\FlottPC\logs`.
 
 ## Bewusste Entscheidungen
 
-- **Kein Registry-Cleaner.** Er bringt messbar keine Geschwindigkeit und ist die häufigste Ursache für kaputte Programme.
+- **Registry nur vorsichtig.** Gelöscht werden ausschließlich Einträge, die auf nicht mehr vorhandene Dateien zeigen. Jede Bereinigung wird vorher gesichert und lässt sich zurückspielen.
+- **Internet ohne Placebo-Tweaks.** Nur Dinge, die messbar wirken (DNS, Autotuning, Update-Uploads).
 - **Keine Treiber-Datenbanken von Drittanbietern.** Nur Windows Update. Fremde Treiberquellen liefern oft falsche oder unsignierte Treiber.
 - **SSDs werden nie defragmentiert.** `defrag /O` macht bei SSDs TRIM.
 - **Keine Cookies, Verläufe oder Passwörter löschen.** Sonst sind Nutzer überall abgemeldet. Kann später als Option kommen.
