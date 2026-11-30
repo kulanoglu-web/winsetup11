@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>FlottPC.App</RootNamespace>
+    <AssemblyName>FlottPC</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- <ApplicationIcon>flottpc.ico</ApplicationIcon> -->
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FlottPC.Core\FlottPC.Core.csproj" />
+  </ItemGroup>
+</Project>

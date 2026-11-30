@@ -1,0 +1,53 @@
+<UserControl x:Class="FlottPC.App.Views.StartupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="36,30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Autostart" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{Binding CountText}" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Speicherort öffnen" Command="{Binding Selected.OpenLocationCommand}" />
+                <Button Content="Aktualisieren" Command="{Binding RefreshCommand}" IsEnabled="{Binding IsNotBusy}" />
+            </StackPanel>
+        </Grid>
+
+        <DataGrid Grid.Row="1" ItemsSource="{Binding Entries}" SelectedItem="{Binding Selected}">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Aktiv" Width="70" SortMemberPath="IsEnabled">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Left"
+                                      IsChecked="{Binding IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" IsReadOnly="True" />
+                <DataGridTextColumn Header="Herausgeber" Binding="{Binding Publisher}" Width="1.5*" IsReadOnly="True" />
+                <DataGridTextColumn Header="Quelle" Binding="{Binding SourceText}" Width="1.5*" IsReadOnly="True" />
+                <DataGridTextColumn Header="Befehl" Binding="{Binding Command}" Width="3*" IsReadOnly="True">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                            <Setter Property="ToolTip" Value="{Binding Command}" />
+                            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="2" Text="{Binding StatusText}" Style="{StaticResource Muted}" Margin="0,14,0,0" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,80 @@
+# FlottPC
+
+Windows-Optimierungstool im Stil von CCleaner: aufräumen, Autostarts zähmen, Programme entfernen, Laufwerke optimieren, Windows reparieren und Treiber aktualisieren.
+Gebaut mit C# / .NET 8 / WPF, für Windows 10 (1809+) und Windows 11, x64.
+
+## Funktionen
+
+| Seite | Was passiert | Wie |
+|---|---|---|
+| **Übersicht** | Ein-Klick-Analyse ohne Änderungen | ruft Bereinigung-Scan, Autostart und Diagnose auf |
+| **Bereinigung** | Temp-Dateien, Papierkorb, Windows-Update-Downloads, Übermittlungsoptimierung, Fehlerberichte, Speicherabbilder, Miniaturansichten, alte Logs, Browser-Caches (Chrome, Edge, Brave, Opera, Firefox) | eigene Dateilogik; Junctions werden nie verfolgt; Temp nur > 24 h; Browser nur wenn geschlossen |
+| **Autostart** | Registry-Run (HKCU/HKLM/32-Bit), Autostart-Ordner, geplante Aufgaben bei Anmeldung/Start, Drittanbieter-Dienste | Schalten wie im Task-Manager über `StartupApproved`, Aufgaben über die Task-Scheduler-API, Dienste „Automatisch“ ↔ „Manuell“. **Nichts wird gelöscht.** |
+| **Programme** | Desktop-Programme + Store-Apps auflisten, suchen, deinstallieren | Uninstall-Registry, MSI über `msiexec /x`, Store-Apps über `Remove-AppxPackage` |
+| **Laufwerke** | Belegung, HDD/SSD-Erkennung, Gesundheit, Fragmentierung, Optimieren | WMI (`MSFT_PhysicalDisk`, `Win32_Volume.DefragAnalysis`), `defrag /O` (HDD: defragmentieren, SSD: TRIM) |
+| **Reparatur** | Probleme finden: Speicherplatz, ausstehender Neustart, Laufzeit, Laufwerksgesundheit, Gerätefehler, Abstürze (30 Tage), Windows Update aus, Virenschutz, Firewall | Werkzeuge: DISM + SFC, SFC allein, chkdsk /scan, Komponentenspeicher aufräumen, Netzwerk zurücksetzen, Windows Update reparieren |
+| **Treiber** | Geräte mit Fehlern anzeigen, Treiber-Updates suchen und installieren | ausschließlich über die Windows-Update-API (signierte Treiber) |
+
+Vor der ersten Systemänderung einer Sitzung legt FlottPC einen **Wiederherstellungspunkt** an (in der Seitenleiste abschaltbar).
+Protokolle: `%LocalAppData%\FlottPC\logs`.
+
+## Bewusste Entscheidungen
+
+- **Kein Registry-Cleaner.** Er bringt messbar keine Geschwindigkeit und ist die häufigste Ursache für kaputte Programme.
+- **Keine Treiber-Datenbanken von Drittanbietern.** Nur Windows Update. Fremde Treiberquellen liefern oft falsche oder unsignierte Treiber.
+- **SSDs werden nie defragmentiert.** `defrag /O` macht bei SSDs TRIM.
+- **Keine Cookies, Verläufe oder Passwörter löschen.** Sonst sind Nutzer überall abgemeldet. Kann später als Option kommen.
+- **Windows-eigene geplante Aufgaben (`\Microsoft\…`) und Dienste aus `C:\Windows` werden nicht angeboten.**
+- **Autostarts werden deaktiviert, nicht gelöscht.** Alles ist umkehrbar.
+
+## Projektaufbau
+
+```
+FlottPC.sln
+src/
+  FlottPC.Core/            Logik, ohne UI
+    Infrastructure/        ProcessRunner (Konsolen-Ausgabe inkl. OEM-Codepage/UTF-16), Log, RestorePoint, SystemInfo
+    Cleaning/              CleanTarget, FolderCleanTarget, RecycleBin, SafetyGuard, CleanerCatalog
+    Startup/               StartupService, CommandLine
+    Programs/              ProgramsService
+    Drives/                DriveService
+    Repair/                DiagnosticsService, RepairService
+    Drivers/               DriverService (Windows Update Agent COM)
+  FlottPC.App/             WPF-Oberfläche (MVVM ohne Fremdpakete)
+    ViewModels/  Views/  App.xaml  MainWindow.xaml  app.manifest (requireAdministrator)
+installer/FlottPC.iss      Inno-Setup-Skript
+build.ps1                  Publish + Setup bauen
+```
+
+## Bauen
+
+Voraussetzungen auf Windows: .NET 8 SDK (`winget install Microsoft.DotNet.SDK.8`), optional Inno Setup 6 (`winget install JRSoftware.InnoSetup`).
+
+```powershell
+# Entwickeln
+dotnet build FlottPC.sln -c Debug
+# oder FlottPC.sln in Visual Studio 2022 öffnen und F5 (VS als Administrator starten)
+
+# Setup bauen  →  dist\FlottPC-Setup-0.1.0.exe
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+Ohne Inno Setup entsteht nur `publish\FlottPC.exe`. Diese EXE ist portabel und braucht keine .NET-Installation.
+
+## Testen – Checkliste für den ersten Lauf
+
+Am besten zuerst in einer VM oder Windows Sandbox:
+
+1. Übersicht → *Analyse starten* (ändert nichts).
+2. Bereinigung → Analysieren, Zahlen mit der Windows-Datenträgerbereinigung vergleichen.
+3. Autostart → Eintrag aus- und wieder einschalten, im Task-Manager (Reiter Autostart) gegenprüfen.
+4. Reparatur → *Probleme suchen*; danach *Nur Systemdateien prüfen*. Läuft die Ausgabe sichtbar mit?
+5. Laufwerke → bei HDD *Analysieren*, bei SSD *TRIM ausführen*.
+6. Treiber → *Nach Updates suchen* (kann einige Minuten dauern).
+
+## Offene Punkte
+
+- App-Icon (`flottpc.ico`) fehlt noch; in `FlottPC.App.csproj` ist die Zeile vorbereitet.
+- Store-Apps zeigen den technischen Paketnamen leicht aufbereitet, nicht den echten Anzeigenamen.
+- Code signieren (sonst SmartScreen-Warnung beim Setup).
+- Ideen für später: Zeitplan (wöchentlich bereinigen), Duplikat-/Große-Dateien-Finder, Browser-Datenschutz-Optionen, Energieplan.

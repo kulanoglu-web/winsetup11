@@ -1,0 +1,57 @@
+<UserControl x:Class="FlottPC.App.Views.ProgramsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="36,30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Programme" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{Binding CountText}" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" IsEnabled="{Binding IsNotBusy}">
+                <Button Content="Aktualisieren" Command="{Binding RefreshCommand}" />
+                <Button Content="Deinstallieren" Style="{StaticResource PrimaryButton}" Command="{Binding UninstallCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Background="White" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="6" Padding="8,0">
+                <Grid>
+                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0"
+                             Margin="22,0,0,0" Padding="0,7" VerticalContentAlignment="Center"
+                             ToolTip="Nach Name oder Herausgeber suchen" />
+                </Grid>
+            </Border>
+            <CheckBox Grid.Column="1" Content="Store-Apps anzeigen" IsChecked="{Binding ShowStoreApps}"
+                      VerticalAlignment="Center" Margin="16,0,0,0" />
+        </Grid>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Programs}" SelectedItem="{Binding Selected}" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="3*" />
+                <DataGridTextColumn Header="Herausgeber" Binding="{Binding Publisher}" Width="2*" />
+                <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="*" />
+                <DataGridTextColumn Header="Installiert" Binding="{Binding InstallDateText}" SortMemberPath="InstallDate" Width="100" />
+                <DataGridTextColumn Header="Größe" Binding="{Binding SizeText}" SortMemberPath="SizeBytes" Width="90" />
+                <DataGridTextColumn Header="Art" Binding="{Binding KindText}" Width="90" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="3" Text="{Binding StatusText}" Style="{StaticResource Muted}" Margin="0,14,0,0" />
+    </Grid>
+</UserControl>

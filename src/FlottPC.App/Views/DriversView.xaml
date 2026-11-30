@@ -1,0 +1,72 @@
+<UserControl x:Class="FlottPC.App.Views.DriversView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="36,30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="160" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Treiber" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Abbrechen" Command="{Binding CancelCommand}"
+                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsNotBusy}">
+                    <Button Content="Nach Updates suchen" Command="{Binding SearchCommand}" />
+                    <Button Content="Ausgewählte installieren" Style="{StaticResource PrimaryButton}" Command="{Binding InstallCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- Geräte mit Problemen -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Geräte" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="{Binding DevicesText}" Style="{StaticResource Muted}" />
+                <ItemsControl ItemsSource="{Binding ProblemDevices}" Margin="0,6,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,3">
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource WarnBrush}" Margin="0,0,10,0" />
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding ErrorText, StringFormat= – {0}}" Style="{StaticResource Muted}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Verfügbare Updates -->
+        <DockPanel Grid.Row="2">
+            <TextBlock DockPanel.Dock="Top" Text="{Binding SearchState}" Style="{StaticResource SectionTitle}" />
+            <DataGrid ItemsSource="{Binding Updates}">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="" Width="40">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Treiber" Binding="{Binding Title}" Width="3*" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Klasse" Binding="{Binding DriverClass}" Width="*" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Anbieter" Binding="{Binding Provider}" Width="*" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Datum" Binding="{Binding DateText}" Width="100" IsReadOnly="True" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+
+        <TextBox Grid.Row="3" Style="{StaticResource LogBox}" Text="{Binding LogText, Mode=OneWay}" Margin="0,16,0,0" />
+    </Grid>
+</UserControl>
