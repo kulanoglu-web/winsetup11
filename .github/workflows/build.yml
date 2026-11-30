@@ -1,0 +1,30 @@
+# Baut FlottPC-Setup.exe in der Cloud (GitHub Actions, Windows) – ganz ohne lokale Werkzeuge.
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Inno Setup installieren
+        run: choco install innosetup -y --no-progress
+
+      - name: Bauen
+        shell: pwsh
+        run: ./build.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlottPC-Setup
+          path: |
+            dist/*.exe
+            publish/FlottPC.exe

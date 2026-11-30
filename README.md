@@ -46,20 +46,16 @@ installer/FlottPC.iss      Inno-Setup-Skript
 build.ps1                  Publish + Setup bauen
 ```
 
-## Bauen
+## Bauen (ohne Visual Studio)
 
-Voraussetzungen auf Windows: .NET 8 SDK (`winget install Microsoft.DotNet.SDK.8`), optional Inno Setup 6 (`winget install JRSoftware.InnoSetup`).
+**Variante A – auf dem eigenen PC:** Doppelklick auf `bauen.cmd`.
+Fehlen das .NET 8 SDK oder Inno Setup, installiert das Skript sie beim ersten Mal per `winget` (Administrator-Bestätigung nötig).
+Ergebnis: `dist\FlottPC-Setup-0.1.0.exe` (Installer) bzw. `publish\FlottPC.exe` (portabel, ohne .NET lauffähig).
 
-```powershell
-# Entwickeln
-dotnet build FlottPC.sln -c Debug
-# oder FlottPC.sln in Visual Studio 2022 öffnen und F5 (VS als Administrator starten)
+**Variante B – in der Cloud:** Projekt in ein GitHub-Repository laden. Der Workflow `.github/workflows/build.yml` baut bei jedem Push auf einem Windows-Server.
+Das fertige Setup liegt dann unter *Actions → letzter Lauf → Artifacts → FlottPC-Setup*.
 
-# Setup bauen  →  dist\FlottPC-Setup-0.1.0.exe
-powershell -ExecutionPolicy Bypass -File .\build.ps1
-```
-
-Ohne Inno Setup entsteht nur `publish\FlottPC.exe`. Diese EXE ist portabel und braucht keine .NET-Installation.
+Zum Entwickeln reicht jeder Editor, z. B. VS Code mit der Erweiterung „C# Dev Kit“. Kommandozeile: `dotnet build FlottPC.sln`.
 
 ## Testen – Checkliste für den ersten Lauf
 
